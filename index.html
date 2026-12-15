@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalesPulse — Sales Analytics Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M18 9l-5 5-4-4-3 3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">SalesPulse</h1>
+          <p class="brand-subtitle">Revenue &amp; Pipeline Analytics</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="filter-group" role="group" aria-label="Timeframe filter">
+          <button type="button" class="seg-btn" data-range="7">7D</button>
+          <button type="button" class="seg-btn" data-range="30">30D</button>
+          <button type="button" class="seg-btn active" data-range="90">90D</button>
+          <button type="button" class="seg-btn" data-range="all">All</button>
+        </div>
+
+        <select id="regionFilter" class="select-input" aria-label="Filter by region">
+          <option value="all">All Regions</option>
+          <option value="North America">North America</option>
+          <option value="Europe">Europe</option>
+          <option value="Asia Pacific">Asia Pacific</option>
+          <option value="Latin America">Latin America</option>
+        </select>
+
+        <select id="categoryFilter" class="select-input" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="Enterprise SaaS">Enterprise SaaS</option>
+          <option value="Cloud Add-ons">Cloud Add-ons</option>
+          <option value="Consulting">Consulting</option>
+          <option value="Hardware">Hardware</option>
+        </select>
+
+        <button type="button" id="themeToggle" class="btn btn-ghost" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="exportCsvBtn" class="btn btn-secondary">Export CSV</button>
+        <button type="button" id="newSaleBtn" class="btn btn-primary">+ New Sale</button>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <!-- KPI Row -->
+      <section class="kpi-grid" aria-label="Key performance indicators">
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Revenue (Won)</span>
+            <span class="kpi-badge" id="kpiRevenueDelta">+0.0%</span>
+          </div>
+          <div class="kpi-value" id="kpiRevenue">$0</div>
+          <div class="kpi-foot" id="kpiRevenueSub">0 closed deals in period</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Deals</span>
+            <span class="kpi-badge" id="kpiDealsDelta">+0.0%</span>
+          </div>
+          <div class="kpi-value" id="kpiDeals">0</div>
+          <div class="kpi-foot" id="kpiDealsSub">0 pending · 0 refunded</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Average Deal Size</span>
+            <span class="kpi-badge" id="kpiAovDelta">+0.0%</span>
+          </div>
+          <div class="kpi-value" id="kpiAov">$0</div>
+          <div class="kpi-foot" id="kpiAovSub">Across won transactions</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Win Rate</span>
+            <span class="kpi-badge" id="kpiWinDelta">+0.0%</span>
+          </div>
+          <div class="kpi-value" id="kpiWinRate">0%</div>
+          <div class="kpi-foot" id="kpiWinSub">Closed won vs total pipeline</div>
+        </article>
+      </section>
+
+      <!-- Charts Row -->
+      <section class="charts-grid">
+        <article class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Revenue Trend</h2>
+              <p class="panel-subtitle">Won revenue grouped over time</p>
+            </div>
+            <div class="legend-inline">
+              <span class="legend-dot dot-primary"></span>
+              <span class="legend-text">Won Revenue</span>
+            </div>
+          </div>
+          <div class="chart-container" id="trendChartWrap">
+            <svg id="trendChart" class="trend-svg" viewBox="0 0 760 260" preserveAspectRatio="none" role="img" aria-label="Revenue trend chart"></svg>
+            <div id="chartTooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Revenue by Region</h2>
+              <p class="panel-subtitle">Share of won revenue</p>
+            </div>
+          </div>
+          <div class="donut-layout">
+            <div class="donut-wrap">
+              <svg id="regionDonut" viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="Revenue by region donut chart"></svg>
+              <div class="donut-center">
+                <span class="donut-center-label">Total</span>
+                <strong class="donut-center-val" id="donutTotal">$0</strong>
+              </div>
+            </div>
+            <ul class="donut-legend" id="regionLegend"></ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- Breakdown & Leaderboard Row -->
+      <section class="secondary-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Category Performance</h2>
+              <p class="panel-subtitle">Won revenue by product line</p>
+            </div>
+          </div>
+          <div id="categoryBars" class="bar-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Top Sales Reps</h2>
+              <p class="panel-subtitle">Leaderboard by closed revenue</p>
+            </div>
+          </div>
+          <div id="repLeaderboard" class="rep-list"></div>
+        </article>
+      </section>
+
+      <!-- Transactions Table -->
+      <section class="panel">
+        <div class="panel-header table-header-wrap">
+          <div>
+            <h2 class="panel-title">Sales Transactions</h2>
+            <p class="panel-subtitle" id="tableCountText">Showing 0 records</p>
+          </div>
+          <div class="table-controls">
+            <input type="search" id="searchInput" class="text-input" placeholder="Search customer, rep, or ID..." aria-label="Search transactions" />
+            <select id="statusFilter" class="select-input" aria-label="Filter by status">
+              <option value="all">All Statuses</option>
+              <option value="Won">Won</option>
+              <option value="Pending">Pending</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+            <button type="button" id="resetDataBtn" class="btn btn-ghost-danger" title="Reset to sample data">Reset Demo Data</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th class="sortable" data-sort="date">Date <span class="sort-ind" id="sort-date"></span></th>
+                <th class="sortable" data-sort="customer">Customer <span class="sort-ind" id="sort-customer"></span></th>
+                <th>Category</th>
+                <th>Region</th>
+                <th>Rep</th>
+                <th class="sortable num-col" data-sort="amount">Amount <span class="sort-ind" id="sort-amount"></span></th>
+                <th class="sortable" data-sort="status">Status <span class="sort-ind" id="sort-status"></span></th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span class="pagination-info" id="paginationInfo">Page 1 of 1</span>
+          <div class="pagination-btns">
+            <button type="button" id="prevPageBtn" class="btn btn-secondary btn-sm">Previous</button>
+            <button type="button" id="nextPageBtn" class="btn btn-secondary btn-sm">Next</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Sale Modal -->
+  <div id="saleModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Add New Sale</h2>
+        <button type="button" id="closeModalBtn" class="icon-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="saleForm" class="modal-form">
+        <input type="hidden" id="saleIdInput" />
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>Customer Name</span>
+            <input type="text" id="customerInput" class="text-input" required placeholder="e.g. Acme Corp" />
+          </label>
+          <label class="form-field">
+            <span>Date</span>
+            <input type="date" id="dateInput" class="text-input" required />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>Category</span>
+            <select id="categoryInput" class="select-input" required>
+              <option value="Enterprise SaaS">Enterprise SaaS</option>
+              <option value="Cloud Add-ons">Cloud Add-ons</option>
+              <option value="Consulting">Consulting</option>
+              <option value="Hardware">Hardware</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>Region</span>
+            <select id="regionInput" class="select-input" required>
+              <option value="North America">North America</option>
+              <option value="Europe">Europe</option>
+              <option value="Asia Pacific">Asia Pacific</option>
+              <option value="Latin America">Latin America</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>Sales Rep</span>
+            <input type="text" id="repInput" class="text-input" required placeholder="e.g. Maya Lin" />
+          </label>
+          <label class="form-field">
+            <span>Amount (USD)</span>
+            <input type="number" id="amountInput" class="text-input" required min="1" step="1" placeholder="4500" />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Status</span>
+          <select id="statusInput" class="select-input" required>
+            <option value="Won">Won</option>
+            <option value="Pending">Pending</option>
+            <option value="Refunded">Refunded</option>
+          </select>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
